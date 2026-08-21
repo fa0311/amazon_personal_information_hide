@@ -1,7 +1,7 @@
 {
     "name": "Amazonの個人情報を隠します",
     "description": "スクリーンショットなどをよく撮る人向けです",
-    "version": "2.0.3",
+    "version": "3.0.0",
     "manifest_version": 3,
     "action": {
         "default_popup": "html/popup.html"
@@ -13,26 +13,36 @@
         {
             "matches": [
                 "https://www.amazon.com.au/*",
+                "https://www.amazon.com.be/*",
                 "https://www.amazon.com.br/*",
                 "https://www.amazon.ca/*",
+                "https://www.amazon.cn/*",
+                "https://www.amazon.eg/*",
                 "https://www.amazon.fr/*",
                 "https://www.amazon.de/*",
                 "https://www.amazon.in/*",
+                "https://www.amazon.ie/*",
                 "https://www.amazon.it/*",
                 "https://www.amazon.co.jp/*",
                 "https://www.amazon.com.mx/*",
                 "https://www.amazon.nl/*",
+                "https://www.amazon.pl/*",
+                "https://www.amazon.sa/*",
                 "https://www.amazon.sg/*",
+                "https://www.amazon.co.za/*",
                 "https://www.amazon.es/*",
+                "https://www.amazon.se/*",
                 "https://www.amazon.com.tr/*",
                 "https://www.amazon.ae/*",
                 "https://www.amazon.co.uk/*",
                 "https://www.amazon.com/*",
-                "https://www.amazon.cn/*"
+                "https://payments.amazon.co.jp/*",
+                "https://music.amazon.co.jp/*"
             ],
             "css": [
                 "css/main.css"
-            ]
+            ],
+            "run_at": "document_start"
         }
     ]
 }

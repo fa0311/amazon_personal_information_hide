@@ -1,89 +1,172 @@
-/* ヘッダー */
-div#nav-global-location-slot {
+/*
+ * Amazonの個人情報を隠します
+ *
+ * 方針:
+ * - ヘッダーやメニューの本人情報など、読み返す必要のないものは display: none で消す
+ * - それ以外の個人情報(名前・住所・電話番号・メールアドレス・注文番号など)は
+ *   要素だけを blur でぼかす。ぼかした要素はマウスを乗せて 0.5 秒待つと一時的に表示される
+ * - コンテンツ側に display: none は使わない(レイアウト崩れの原因になるため。Issue #2 参照)
+ * - 汎用クラス(.a-row 等)の組み合わせは使わず、ID・data 属性ベースの安定したセレクタのみ使う
+ * - ぼかしは葉要素ではなく「1 回のホバーでまとまった情報が読める」コンテナ単位に掛ける
+ *   (兄弟要素には :hover が伝播しないため、細かく分けると 1 項目ずつしか読めなくなる)
+ * - :is() は forgiving selector list なので、将来どれかのセレクタが無効・廃止になっても
+ *   ルール全体は死なない
+ *
+ * メンテナンス時の注意: ぼかし対象のセレクタ一覧は「ぼかし」と「ホバー表示」の 2 箇所に
+ * あるので、追加・削除するときは両方を同じ内容に保つこと。
+ */
+
+/* ==== 完全に非表示 ==== */
+:is(
+    /* ヘッダー: お届け先(名前・郵便番号) */
+    #nav-global-location-slot,
+
+    /* ヘッダー: アカウント名(「○○さん」の行) */
+    #nav-link-accountList .nav-line-1-container,
+
+    /* ドロワーメニュー: 「こんにちは、○○さん」 */
+    #hmenu-customer-profile-link,
+
+    /* ヘッダー: Amazonポイント残高の数値(ホバーで出るフライアウトで確認できるため非表示) */
+    #nav-discobar-jppoints-link .nav-b,
+
+    /* Amazon Pay (payments.amazon.co.jp): ヘッダーのアカウント名 */
+    #header-customer-first-name,
+
+    /* Amazon Photos (/photos/): ヘッダーのアカウント名 */
+    #primary-header .user-settings-menu .name
+) {
     display: none !important;
 }
 
-.nav-line-1-container {
-    display: none !important;
+/* ==== ぼかし ==== */
+:is(
+    /* ヘッダー: ポイント残高フライアウト(全体をまとめてぼかす) */
+    #points-balance-flyout-container,
+
+    /* お届け先住所の選択モーダル(住所ボタン) */
+    .GLUX_Block .a-button-inner,
+
+    /* 注文履歴: お届け先の名前とホバー時の住所ポップオーバー */
+    [id^="shipToInsertionNode-shippingAddress"],
+    [id^="a-popover-shippingAddress"],
+
+    /* 移植された住所ポップオーバー(開くと中身が汎用 .a-popover に移動するため、
+       中身の形(名前の h5 + 住所の行)で捕まえる) */
+    .a-popover-content > span.a-color-base:has(> .a-row > h5),
+
+    /* 注文履歴: 注文番号(値のみ) */
+    .yohtmlc-order-id span[dir="ltr"],
+
+    /* 注文の詳細: お届け先住所・注文番号など */
+    [data-component="shippingAddress"] ul,
+    [data-component="orderId"],
+    [data-component="sharedOrderBuyer"],
+    [data-component="giftcardsSender"],
+    [data-component="giftCardDetails"],
+    [data-component="poNumber"],
+
+    /* メッセージセンター: 件名に「○○様」と名前が入るため件名をぼかす */
+    .mc-row-subject,
+
+    /* プライム会員情報: プロフィール名と「○○さん、プライムへようこそ」バナー */
+    [class*="mc-profile-name-text"],
+    #shortname-data-element-id,
+
+    /* 配送状況の確認 */
+    #shippingAddress-container,
+    .pt-delivery-card-trackingId,
+    .tracking-event-location,
+
+    /* 商品ページ: 「○○ - 870-0000 にお届け」(在庫切れページも同じ要素。Issue #3 / PR #4) */
+    #contextualIngressPt,
+
+    /* 購入ページ(チェックアウト): お届け先(名前と住所をまとめてぼかす)・お支払い方法(カード下4桁) */
+    #change-delivery-link,
+    [id^="payment-option-text"],
+
+    /* 購入ページ(旧レイアウト)・住所表示ウィジェット */
+    .displayAddressDiv,
+    [id^="widget-shipmentText-orderGroupID"],
+
+    /* アカウントサービス: 住所帳(住所カード単位でまとめてぼかす) */
+    ul:has(> li > .a-list-item > [id^="address-ui-widgets-"]),
+
+    /* ほしい物リストの設定: 受取住所のドロップダウン(選択中と選択肢) */
+    #list-settings-address-dropdown,
+    .a-dropdown-link:has([id^="address-ui-widgets-"]),
+
+    /* 公開プロフィール・レビュー投稿画面: 公開名 */
+    #shop-influencer-profile-name,
+    .ryp__profile__info .a-profile-name,
+
+    /* お問い合わせ: 「○○様、サポートが必要ですか」の見出し */
+    #hub-gateway-app h1.fs-heading,
+
+    /* ログイン・アカウント切り替え: 名前とメールアドレス */
+    .cvf-account-switcher-profile-details,
+    .auth-text-truncate,
+
+    /* プライムビデオ: プロフィール名 */
+    button[data-testid^="pv-nav-change-profile"] span,
+
+    /* Amazon Music (music.amazon.co.jp): ヘッダーのアバター写真 */
+    music-button#accountSetting,
+
+    /* Amazon Photos (/photos/): 「場所」フィルター(写真の位置情報由来の市町村名) */
+    .aggregation-filter .filter-location
+):not(:hover) {
+    filter: blur(0.45em) !important;
+    transition: filter 0.2s ease !important;
 }
 
-/* ドロワー */
-a#hmenu-customer-profile-link {
-    display: none !important;
+/* ==== ポップオーバーの抑止 ====
+ * 注文履歴のお届け先ポップオーバーは、開くと内容が汎用の .a-popover に移植されて
+ * ぼかしが効かなくなる。トリガーの a を pointer-events: none にして開けなくする
+ * (ヒットテストは親に抜けるため、親要素のホバー表示は機能し続ける)。
+ * 住所は注文の詳細ページで確認できる。 */
+[id^="shipToInsertionNode-shippingAddress"] a {
+    pointer-events: none !important;
 }
 
-/* 注文履歴 */
-.a-column.a-span7.a-span-last {
-    display: none !important;
-}
-
-/* 配送状況の確認 */
-div#shippingAddress-container {
-    color: #ffffff !important;
-}
-
-div.pt-delivery-card-trackingId {
-    color: #ffffff !important;
-}
-
-/* 配送状況の確認  更に表示 */
-
-span.tracking-event-location {
-    color: #ffffff !important;
-}
-
-h4.a-spacing-medium {
-    color: #ffffff !important;
-}
-
-/* 注文の詳細 */
-.a-row.a-spacing-micro {
-    display: #ffffff !important;
-}
-
-/* 商品ページ */
-div#cipInsideDeliveryBlock_feature_div {
-    display: none !important;
-}
-
-/* 商品ページ ALEXA */
-
-div.sh-certified-personalized-badge-description-text {
-    display: none !important;
-}
-
-/* 購入ページ */
-.displayAddressDiv .displayAddressUL li {
-    display: none;
-}
-
-div#widget-shipmentText-orderGroupID0 {
-    color: #ffffff !important;
-}
-
-div[data-testid] {
-    color: #ffffff !important;
-}
-
-/* ログイン */
-.a-row.a-size-base-plus.auth-text-truncate {
-    color: #ffffff !important;
-}
-
-.a-row.a-size-base.a-color-tertiary.auth-text-truncate {
-    color: #ffffff !important;
-}
-
-/* アカウント切り替え */
-.a-row.a-size-base-plus {
-    color: #ffffff !important;
-}
-
-.a-row.a-size-base {
-    color: #ffffff !important;
-}
-
-/* プライムビデオ ホーム */
-.nav-profiles {
-    display: none;
+/* ==== ホバー表示 ====
+ * マウスを乗せて 0.5 秒待つと表示される(うっかり見えないように遅延を入れる)。
+ * マウスを離すと即座にぼかしに戻る。セレクタ一覧は上と同じにすること。 */
+:is(
+    #points-balance-flyout-container,
+    .GLUX_Block .a-button-inner,
+    [id^="shipToInsertionNode-shippingAddress"],
+    [id^="a-popover-shippingAddress"],
+    .a-popover-content > span.a-color-base:has(> .a-row > h5),
+    .yohtmlc-order-id span[dir="ltr"],
+    [data-component="shippingAddress"] ul,
+    [data-component="orderId"],
+    [data-component="sharedOrderBuyer"],
+    [data-component="giftcardsSender"],
+    [data-component="giftCardDetails"],
+    [data-component="poNumber"],
+    .mc-row-subject,
+    [class*="mc-profile-name-text"],
+    #shortname-data-element-id,
+    #shippingAddress-container,
+    .pt-delivery-card-trackingId,
+    .tracking-event-location,
+    #contextualIngressPt,
+    #change-delivery-link,
+    [id^="payment-option-text"],
+    .displayAddressDiv,
+    [id^="widget-shipmentText-orderGroupID"],
+    ul:has(> li > .a-list-item > [id^="address-ui-widgets-"]),
+    #list-settings-address-dropdown,
+    .a-dropdown-link:has([id^="address-ui-widgets-"]),
+    #shop-influencer-profile-name,
+    .ryp__profile__info .a-profile-name,
+    #hub-gateway-app h1.fs-heading,
+    .cvf-account-switcher-profile-details,
+    .auth-text-truncate,
+    button[data-testid^="pv-nav-change-profile"] span,
+    music-button#accountSetting,
+    .aggregation-filter .filter-location
+):hover {
+    transition: filter 0.2s ease 0.5s !important;
 }
